@@ -1,0 +1,26 @@
+global:
+  # For local testing with MailHog (default):
+  smtp_smarthost: 'mailhog:1025'
+  smtp_from: 'alerts@example.local'
+  smtp_require_tls: false
+  
+  # For production with Gmail SMTP (uncomment and configure):
+  #smtp_smarthost: 'smtp.gmail.com:587'
+  #smtp_from: ''           # Your Gmail address
+  #smtp_auth_username: ''  # Your Gmail address
+  #smtp_auth_password: ''     # 16-char App Password from Google
+  #smtp_require_tls: true
+
+route:
+  group_by: ['alertname']
+  group_wait: 10s
+  group_interval: 10s
+  repeat_interval: 1h
+  receiver: 'team-email'
+
+receivers:
+  - name: 'team-email'
+    email_configs:
+      - to: 'test@gmail.com' # set email recipient here
+        send_resolved: true
+

@@ -1,0 +1,54 @@
+groups:
+  - name: application-alerts
+    rules:
+      - alert: Service1Down
+        expr: up{job="service-1"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: service-1
+        annotations:
+          summary: "Service-1 is DOWN"
+          description: "Service-1 is not responding. Health check failed."
+          #runbook_url: "https://github.com/your-org/springboot-otel-monitoring/blob/main/docs/runbooks.md#application-down"
+
+      - alert: Service2Down
+        expr: up{job="service-2"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: service-2
+        annotations:
+          summary: "Service-2 is DOWN"
+          description: "Service-2 is not responding. Health check failed."
+          #runbook_url: "https://github.com/your-org/springboot-otel-monitoring/blob/main/docs/runbooks.md#application-down"
+
+      - alert: HighErrorRateService1
+        expr: |
+          (
+            rate(http_server_requests_seconds_count{job="service-1", status=~"5.."}[5m]) /
+            rate(http_server_requests_seconds_count{job="service-1"}[5m])
+          ) * 100 > 5
+        for: 2m
+        labels:
+          severity: warning
+          service: service-1
+        annotations:
+          summary: "High Error Rate Detected (service-1)"
+          description: "Error rate is {{ $value | humanizePercentage }} for the last 5 minutes"
+          #runbook_url: "https://github.com/your-org/springboot-otel-monitoring/blob/main/docs/runbooks.md#high-error-rate"
+
+      - alert: HighErrorRateService2
+        expr: |
+          (
+            rate(http_server_requests_seconds_count{job="service-2", status=~"5.."}[5m]) /
+            rate(http_server_requests_seconds_count{job="service-2"}[5m])
+          ) * 100 > 5
+        for: 2m
+        labels:
+          severity: warning
+          service: service-2
+        annotations:
+          summary: "High Error Rate Detected (service-2)"
+          description: "Error rate is {{ $value | humanizePercentage }} for the last 5 minutes"
+          #runbook_url: "https://github.com/your-org/springboot-otel-monitoring/blob/main/docs/runbooks.md#high-error-rate"
